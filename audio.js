@@ -16,7 +16,7 @@ class BirthdayAudioEngine {
     this.loopEndSec = 22.55;
 
     this.videoAudio = new Audio("1796505910019_2220321430962950585_6976873621926030779.mp4");
-    this.videoAudio.preload = "auto";
+    this.videoAudio.preload = "metadata";
     this.videoAudio.volume = 0.85;
     this.videoAudio.playsInline = true;
 

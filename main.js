@@ -2,7 +2,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("scene-canvas");
   const bouquetCanvas = document.getElementById("bouquet-canvas");
   const universe = new ParticleUniverse(canvas);
-  const bouquet3D = new RoseBouquet3D(bouquetCanvas);
+  let bouquet3D = { active: false, render() {} };
+  try {
+    bouquet3D = new RoseBouquet3D(bouquetCanvas);
+  } catch {
+    // Keep page working even if WebGL is disabled in restricted WebViews
+  }
   const memories = new CosmicMemoriesGallery(
     document.getElementById("memories-stage"),
     document.getElementById("memories-ring")

@@ -7,29 +7,28 @@
 class RoseBouquet3D {
   constructor(canvas) {
     this.canvas = canvas;
-    this.gl =
-      canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false }) ||
-      canvas.getContext("experimental-webgl", { alpha: true, antialias: true });
-
-    this.width = 0;
-    this.height = 0;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-
     this.vertexCount = 0;
     this.active = false;
+    this.meshBuilt = false;
 
-    if (this.gl) {
-      this.initGL();
-      this.buildBouquetMesh();
+    try {
+      this.gl =
+        canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false }) ||
+        canvas.getContext("experimental-webgl", { alpha: true, antialias: true });
+      if (this.gl) {
+        this.initGL();
+      }
+    } catch {
+      this.gl = null;
     }
     this.resize();
     window.addEventListener("resize", () => this.resize());
   }
 
   resize() {
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 390);
+    this.height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 844);
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.width < 640 ? 1.35 : 2);
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
     if (this.gl) {
@@ -152,10 +151,18 @@ class RoseBouquet3D {
 
     const vs = this.compileShader(gl.VERTEX_SHADER, vsSrc);
     const fs = this.compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) {
+      this.gl = null;
+      return;
+    }
     this.prog = gl.createProgram();
     gl.attachShader(this.prog, vs);
     gl.attachShader(this.prog, fs);
     gl.linkProgram(this.prog);
+    if (!gl.getProgramParameter(this.prog, gl.LINK_STATUS)) {
+      this.gl = null;
+      return;
+    }
 
     this.bufPos = gl.createBuffer();
     this.bufNorm = gl.createBuffer();
@@ -576,6 +583,17 @@ class RoseBouquet3D {
   render(time, rotY) {
     const gl = this.gl;
     if (!gl || !this.active) return;
+
+    if (!this.meshBuilt) {
+      try {
+        this.buildBouquetMesh();
+        this.meshBuilt = true;
+      } catch {
+        this.gl = null;
+        return;
+      }
+    }
+    if (!this.vertexCount) return;
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
