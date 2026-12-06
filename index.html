@@ -89,6 +89,7 @@
       <img id="lightbox-img" src="" alt="Kỷ niệm sinh nhật" />
       <button id="btn-next-photo" class="lightbox-nav next" aria-label="Ảnh tiếp theo">›</button>
       <p id="lightbox-caption" class="lightbox-caption"></p>
+      <a id="btn-download-photo" class="glass-btn lightbox-download" href="#" download="ky-niem.jpg">⬇ Tải ảnh về máy</a>
     </div>
   </div>
 
@@ -182,6 +183,27 @@
           <button type="submit" class="primary-glow-btn">Áp Dụng Ngay</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Mobile Video Save / Clean Record Guide Modal -->
+  <div id="mobile-export-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-export-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="mobile-export-title">📱 Tải &amp; Lưu Video Trên Điện Thoại</h2>
+        <button id="btn-close-mobile-export" class="close-x" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <a id="btn-direct-video-dl" class="primary-glow-btn hidden" href="chuc-mung-sinh-nhat.mp4" download="chuc-mung-sinh-nhat.mp4" style="text-align:center;text-decoration:none;">⬇ Tải Video Về Điện Thoại</a>
+
+        <div class="mobile-guide-box">
+          <p><strong>Cách lưu trọn cả 5 phần + nhạc về Thư viện Ảnh:</strong></p>
+          <p>• <strong>iPhone:</strong> Vuốt góc trên phải → bấm <strong>Ghi màn hình</strong> (nhấn giữ icon để bật micro/âm thanh) → quay lại bấm nút bên dưới.</p>
+          <p>• <strong>Android:</strong> Kéo thanh thông báo → bật <strong>Quay màn hình</strong> (chọn Âm thanh hệ thống) → bấm nút bên dưới.</p>
+        </div>
+
+        <button type="button" id="btn-mobile-clean-play" class="primary-glow-btn">🎬 Chạy Sạch 33s Để Quay Màn Hình</button>
+      </div>
     </div>
   </div>
 

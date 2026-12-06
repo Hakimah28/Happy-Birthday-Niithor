@@ -482,6 +482,57 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  const mobileExportModal = document.getElementById("mobile-export-modal");
+  const btnCloseMobileExport = document.getElementById("btn-close-mobile-export");
+  const btnMobileCleanPlay = document.getElementById("btn-mobile-clean-play");
+  const btnDirectVideoDl = document.getElementById("btn-direct-video-dl");
+
+  if (btnCloseMobileExport && mobileExportModal) {
+    btnCloseMobileExport.addEventListener("click", () => mobileExportModal.classList.add("hidden"));
+    mobileExportModal.addEventListener("click", (e) => {
+      if (e.target === mobileExportModal) mobileExportModal.classList.add("hidden");
+    });
+  }
+
+  let cleanPlayTimer = null;
+  if (btnMobileCleanPlay && mobileExportModal) {
+    btnMobileCleanPlay.addEventListener("click", () => {
+      mobileExportModal.classList.add("hidden");
+      clearTimeout(cleanPlayTimer);
+      document.body.classList.add("recording-clean");
+      audio.stop();
+      audio.start();
+      musicIcon.textContent = "🔊";
+      btnMusic.classList.add("active");
+      startAutoStory();
+      cleanPlayTimer = setTimeout(() => {
+        document.body.classList.remove("recording-clean");
+        stopAutoStory();
+        showToast("✨ Đã chạy xong 5 phần! Bạn tắt quay màn hình để lưu video nhé.");
+      }, 33200);
+    });
+  }
+
+  async function openMobileExportModal() {
+    if (!mobileExportModal) return;
+    mobileExportModal.classList.remove("hidden");
+    if (btnDirectVideoDl && location.protocol !== "file:") {
+      for (const fileName of ["chuc-mung-sinh-nhat.mp4", "chuc-mung-sinh-nhat.webm"]) {
+        try {
+          const res = await fetch(fileName, { method: "HEAD" });
+          if (res.ok) {
+            btnDirectVideoDl.href = fileName;
+            btnDirectVideoDl.download = fileName;
+            btnDirectVideoDl.classList.remove("hidden");
+            break;
+          }
+        } catch {
+          // Ignore if no pre-rendered video file is hosted
+        }
+      }
+    }
+  }
+
   if (btnExportVideo) {
     let activeRecorder = null;
     let exportStopTimer = null;
@@ -493,7 +544,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        showToast("Mở bằng Mo_Trang_Xuat_Video.bat để xuất video trực tiếp, hoặc bấm Win + Alt + R rồi bật 👁 Ẩn UI + ▶ Auto Story!");
+        openMobileExportModal();
         return;
       }
 

@@ -41,6 +41,7 @@ class CosmicMemoriesGallery {
     this.btnClose = document.getElementById("btn-close-lightbox");
     this.btnPrev = document.getElementById("btn-prev-photo");
     this.btnNext = document.getElementById("btn-next-photo");
+    this.btnDownload = document.getElementById("btn-download-photo");
     this.lightboxIndex = 0;
 
     this.rebuildCards();
@@ -172,6 +173,10 @@ class CosmicMemoriesGallery {
     const item = this.photos[this.lightboxIndex];
     this.lightboxImg.src = item.src;
     this.lightboxCap.textContent = item.caption;
+    if (this.btnDownload) {
+      this.btnDownload.href = item.src;
+      this.btnDownload.download = `ky-niem-${this.lightboxIndex + 1}.jpg`;
+    }
     this.lightbox.classList.remove("hidden");
   }
 
