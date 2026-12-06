@@ -642,21 +642,53 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  let hostedVideoFile = null;
+  let hostedVideoFile = "chuc-mung-sinh-nhat.mp4";
   if (location.protocol !== "file:") {
-    (async () => {
-      for (const fileName of ["chuc-mung-sinh-nhat.mp4", "chuc-mung-sinh-nhat.webm"]) {
-        try {
-          const res = await fetch(fileName, { method: "HEAD" });
-          if (res.ok) {
-            hostedVideoFile = fileName;
-            break;
-          }
-        } catch {
-          // No static pre-rendered video hosted
-        }
-      }
-    })();
+    fetch(hostedVideoFile, { method: "HEAD" })
+      .then((res) => {
+        if (!res.ok) hostedVideoFile = null;
+      })
+      .catch(() => {});
+  }
+
+  function showHostedVideo(fileName) {
+    if (videoReadyInfo) {
+      videoReadyInfo.textContent =
+        "Video sinh nhật đã sẵn sàng! Bấm tải thẳng về máy hoặc lưu vào Thư viện Ảnh.";
+    }
+    if (videoReadyPreview) {
+      videoReadyPreview.src = fileName;
+    }
+    if (btnSaveReadyVideo) {
+      btnSaveReadyVideo.href = fileName;
+      btnSaveReadyVideo.download = fileName;
+    }
+    if (zaloDlTip) {
+      const isInAppBrowser = /Zalo|FBAN|FBAV|Messenger|Instagram|Line/i.test(navigator.userAgent);
+      zaloDlTip.style.borderColor = isInAppBrowser ? "var(--accent)" : "rgba(255,255,255,0.12)";
+    }
+    if (videoReadyModal) {
+      videoReadyModal.classList.remove("hidden");
+    }
+
+    if (btnShareReadyVideo && typeof navigator.share === "function") {
+      fetch(fileName)
+        .then((r) => r.blob())
+        .then((blob) => {
+          readyVideoFile = new File([blob], fileName, { type: "video/mp4" });
+          const canShareFile =
+            typeof navigator.canShare === "function" && navigator.canShare({ files: [readyVideoFile] });
+          btnShareReadyVideo.classList.toggle("hidden", !canShareFile);
+        })
+        .catch(() => {
+          btnShareReadyVideo.classList.add("hidden");
+        });
+    }
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (!isIOS && btnSaveReadyVideo) {
+      btnSaveReadyVideo.click();
+    }
   }
 
   if (btnExportVideo) {
@@ -665,13 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btnExportVideo.addEventListener("click", async () => {
       if (hostedVideoFile) {
-        const a = document.createElement("a");
-        a.href = hostedVideoFile;
-        a.download = hostedVideoFile;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        showToast("⬇ Đang tải video chúc mừng sinh nhật về máy...");
+        showHostedVideo(hostedVideoFile);
         return;
       }
 
