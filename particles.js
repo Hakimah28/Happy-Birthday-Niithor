@@ -203,7 +203,7 @@ class ParticleUniverse {
   resize() {
     this.width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 390);
     this.height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 844);
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.width < 640 ? 1.35 : 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.width < 640 ? 1.75 : 2);
     this.canvas.width = Math.floor(this.width * this.dpr);
     this.canvas.height = Math.floor(this.height * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);

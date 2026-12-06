@@ -346,11 +346,11 @@ class DirectVideoExporter {
     const vw = Math.max(360, window.innerWidth || 390);
     const vh = Math.max(480, window.innerHeight || 844);
     const isSmallScreen = Math.min(vw, vh) < 640;
-    const maxSide = isSmallScreen ? 960 : 1280;
+    const maxSide = isSmallScreen ? 1080 : 1920;
     const scale = Math.min(1, maxSide / Math.max(vw, vh));
-    // Ensure even pixel dimensions for H.264/VP8 encoders
-    this.exportCanvas.width = Math.max(2, Math.floor((vw * scale) / 2) * 2);
-    this.exportCanvas.height = Math.max(2, Math.floor((vh * scale) / 2) * 2);
+    // Align to 16px macroblocks to prevent green bottom bar in H.264 MP4 encoders
+    this.exportCanvas.width = Math.max(16, Math.floor((vw * scale) / 16) * 16);
+    this.exportCanvas.height = Math.max(16, Math.floor((vh * scale) / 16) * 16);
 
     const state = this.getState();
     const preloadList = [];
@@ -363,10 +363,14 @@ class DirectVideoExporter {
     const startTime = performance.now();
     this.drawCompositeFrame(0);
 
+    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingQuality = "high";
+
     let videoStream;
     let combinedStream;
     try {
-      videoStream = this.exportCanvas.captureStream(30);
+      const targetFps = isSmallScreen ? 30 : 60;
+      videoStream = this.exportCanvas.captureStream(targetFps);
       const tracks = [...videoStream.getVideoTracks()];
       const audioStream = this.audio ? this.audio.getExportAudioStream() : null;
       if (audioStream) {
@@ -379,10 +383,11 @@ class DirectVideoExporter {
     }
 
     const mimeType = this.pickMimeType();
+    const targetBitrate = isSmallScreen ? 6500000 : 14000000;
     const createRecorder = (streamToUse) => {
       if (mimeType) {
         try {
-          return new MediaRecorder(streamToUse, { mimeType, videoBitsPerSecond: 3500000 });
+          return new MediaRecorder(streamToUse, { mimeType, videoBitsPerSecond: targetBitrate });
         } catch {
           // Fall through to default options
         }

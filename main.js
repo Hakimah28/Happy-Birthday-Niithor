@@ -642,11 +642,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  let hostedVideoFile = "chuc-mung-sinh-nhat.mp4";
+  let hostedVideoFile = null;
   if (location.protocol !== "file:") {
-    fetch(hostedVideoFile, { method: "HEAD" })
+    fetch("chuc-mung-sinh-nhat.mp4", { method: "HEAD" })
       .then((res) => {
-        if (!res.ok) hostedVideoFile = null;
+        if (res.ok) hostedVideoFile = "chuc-mung-sinh-nhat.mp4";
       })
       .catch(() => {});
   }
@@ -724,7 +724,7 @@ document.addEventListener("DOMContentLoaded", () => {
         startAutoStory();
 
         exporter.startExport({
-          durationMs: 33200,
+          durationMs: 33500,
           onProgress: (pct) => {
             if (exportProgressText) {
               exportProgressText.textContent = `Đang xuất video... ${Math.round(pct * 100)}%`;
