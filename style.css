@@ -875,6 +875,10 @@ body.recording-clean .restore-ui-btn {
   .btn-label {
     display: none;
   }
+  #btn-export-video .btn-label {
+    display: inline;
+    font-size: 11.5px;
+  }
   .field-row {
     flex-direction: column;
   }

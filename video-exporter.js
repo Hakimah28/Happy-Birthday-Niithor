@@ -314,13 +314,15 @@ class DirectVideoExporter {
     ctx.fillRect(0, 0, w, h);
 
     // 2. Main 2D Particle Canvas (Stars + Heart Vortex + Cake + Fireworks + Petals)
-    if (this.sceneCanvas && this.sceneCanvas.width > 0) {
-      ctx.drawImage(this.sceneCanvas, 0, 0, w, h);
-    }
-
-    // 3. WebGL 24-Rose Bouquet (Scene 04)
-    if (state.scene === "bouquet" && this.bouquetCanvas && this.bouquetCanvas.width > 0) {
-      ctx.drawImage(this.bouquetCanvas, 0, 0, w, h);
+    try {
+      if (this.sceneCanvas && this.sceneCanvas.width > 0) {
+        ctx.drawImage(this.sceneCanvas, 0, 0, w, h);
+      }
+      if (state.scene === "bouquet" && this.bouquetCanvas && this.bouquetCanvas.width > 0) {
+        ctx.drawImage(this.bouquetCanvas, 0, 0, w, h);
+      }
+    } catch {
+      // Ignore single-frame canvas copy error
     }
 
     // 4. Frameless Portrait + Birthday Wishes (Scene 03)
@@ -343,7 +345,8 @@ class DirectVideoExporter {
 
     const vw = Math.max(360, window.innerWidth || 390);
     const vh = Math.max(480, window.innerHeight || 844);
-    const maxSide = 1280;
+    const isSmallScreen = Math.min(vw, vh) < 640;
+    const maxSide = isSmallScreen ? 960 : 1280;
     const scale = Math.min(1, maxSide / Math.max(vw, vh));
     // Ensure even pixel dimensions for H.264/VP8 encoders
     this.exportCanvas.width = Math.max(2, Math.floor((vw * scale) / 2) * 2);
@@ -360,9 +363,10 @@ class DirectVideoExporter {
     const startTime = performance.now();
     this.drawCompositeFrame(0);
 
+    let videoStream;
     let combinedStream;
     try {
-      const videoStream = this.exportCanvas.captureStream(30);
+      videoStream = this.exportCanvas.captureStream(30);
       const tracks = [...videoStream.getVideoTracks()];
       const audioStream = this.audio ? this.audio.getExportAudioStream() : null;
       if (audioStream) {
@@ -375,14 +379,28 @@ class DirectVideoExporter {
     }
 
     const mimeType = this.pickMimeType();
+    const createRecorder = (streamToUse) => {
+      if (mimeType) {
+        try {
+          return new MediaRecorder(streamToUse, { mimeType, videoBitsPerSecond: 3500000 });
+        } catch {
+          // Fall through to default options
+        }
+      }
+      return new MediaRecorder(streamToUse);
+    };
+
     let recorder;
     try {
-      recorder = mimeType
-        ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 4500000 })
-        : new MediaRecorder(combinedStream);
-    } catch (err) {
-      onError && onError(err);
-      return;
+      recorder = createRecorder(combinedStream);
+    } catch {
+      try {
+        combinedStream = videoStream;
+        recorder = createRecorder(videoStream);
+      } catch (err) {
+        onError && onError(err);
+        return;
+      }
     }
 
     this.recorder = recorder;

@@ -633,11 +633,39 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  let hostedVideoFile = null;
+  if (location.protocol !== "file:") {
+    (async () => {
+      for (const fileName of ["chuc-mung-sinh-nhat.mp4", "chuc-mung-sinh-nhat.webm"]) {
+        try {
+          const res = await fetch(fileName, { method: "HEAD" });
+          if (res.ok) {
+            hostedVideoFile = fileName;
+            break;
+          }
+        } catch {
+          // No static pre-rendered video hosted
+        }
+      }
+    })();
+  }
+
   if (btnExportVideo) {
     let activeRecorder = null;
     let exportStopTimer = null;
 
     btnExportVideo.addEventListener("click", async () => {
+      if (hostedVideoFile) {
+        const a = document.createElement("a");
+        a.href = hostedVideoFile;
+        a.download = hostedVideoFile;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("⬇ Đang tải video chúc mừng sinh nhật về máy...");
+        return;
+      }
+
       if (activeRecorder && activeRecorder.state === "recording") {
         activeRecorder.stop();
         return;
