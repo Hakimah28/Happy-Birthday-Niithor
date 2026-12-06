@@ -540,8 +540,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const videoReadyModal = document.getElementById("video-ready-modal");
   const btnCloseVideoReady = document.getElementById("btn-close-video-ready");
   const videoReadyInfo = document.getElementById("video-ready-info");
+  const videoReadyPreview = document.getElementById("video-ready-preview");
   const btnSaveReadyVideo = document.getElementById("btn-save-ready-video");
   const btnShareReadyVideo = document.getElementById("btn-share-ready-video");
+  const zaloDlTip = document.getElementById("zalo-dl-tip");
 
   let readyVideoBlobUrl = null;
   let readyVideoFile = null;
@@ -612,6 +614,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (videoReadyInfo) {
       videoReadyInfo.textContent = `Đã hoàn tất video (${sizeMb} MB, định dạng ${result.fileName.endsWith(".mp4") ? "MP4" : "WebM"}) gồm đủ 5 phần, ảnh kỷ niệm & nhạc nền.`;
+    }
+    if (videoReadyPreview) {
+      videoReadyPreview.src = readyVideoBlobUrl;
+    }
+    if (zaloDlTip) {
+      const isInAppBrowser = /Zalo|FBAN|FBAV|Messenger|Instagram|Line/i.test(navigator.userAgent);
+      zaloDlTip.style.borderColor = isInAppBrowser ? "var(--accent)" : "rgba(255,255,255,0.12)";
     }
     if (btnSaveReadyVideo) {
       btnSaveReadyVideo.href = readyVideoBlobUrl;
