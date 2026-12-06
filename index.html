@@ -207,10 +207,33 @@
     </div>
   </div>
 
+  <!-- Export Progress Pill (Visible on screen during export, excluded from rendered video) -->
+  <div id="export-progress-pill" class="export-progress-pill hidden" aria-live="polite">
+    <span class="export-rec-dot"></span>
+    <span id="export-progress-text">Đang xuất video... 0%</span>
+    <button type="button" id="btn-cancel-export" class="export-cancel-btn">Hủy</button>
+  </div>
+
+  <!-- Video Ready Download Modal (Works on iPhone, Android & PC) -->
+  <div id="video-ready-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="video-ready-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="video-ready-title">🎉 Video Đã Xuất Xong!</h2>
+        <button id="btn-close-video-ready" class="close-x" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="video-ready-info" class="mobile-guide-box" style="margin:0;">Đã ghép đủ 5 phần hiệu ứng, ảnh kỷ niệm và nhạc nền.</p>
+        <a id="btn-save-ready-video" class="primary-glow-btn" href="#" download="chuc-mung-sinh-nhat.mp4" style="text-align:center;text-decoration:none;">⬇ Tải Video Về Máy</a>
+        <button type="button" id="btn-share-ready-video" class="glass-btn hidden">📲 Lưu Vào Thư Viện Ảnh / Chia Sẻ</button>
+      </div>
+    </div>
+  </div>
+
   <script src="audio.js"></script>
   <script src="particles.js"></script>
   <script src="bouquet.js"></script>
   <script src="memories.js"></script>
+  <script src="video-exporter.js"></script>
   <script src="main.js"></script>
 </body>
 

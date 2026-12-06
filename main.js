@@ -533,6 +533,106 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const exportProgressPill = document.getElementById("export-progress-pill");
+  const exportProgressText = document.getElementById("export-progress-text");
+  const btnCancelExport = document.getElementById("btn-cancel-export");
+
+  const videoReadyModal = document.getElementById("video-ready-modal");
+  const btnCloseVideoReady = document.getElementById("btn-close-video-ready");
+  const videoReadyInfo = document.getElementById("video-ready-info");
+  const btnSaveReadyVideo = document.getElementById("btn-save-ready-video");
+  const btnShareReadyVideo = document.getElementById("btn-share-ready-video");
+
+  let readyVideoBlobUrl = null;
+  let readyVideoFile = null;
+
+  function closeVideoReadyModal() {
+    if (videoReadyModal) videoReadyModal.classList.add("hidden");
+  }
+
+  if (btnCloseVideoReady && videoReadyModal) {
+    btnCloseVideoReady.addEventListener("click", closeVideoReadyModal);
+    videoReadyModal.addEventListener("click", (e) => {
+      if (e.target === videoReadyModal) closeVideoReadyModal();
+    });
+  }
+
+  if (btnShareReadyVideo) {
+    btnShareReadyVideo.addEventListener("click", async () => {
+      if (!readyVideoFile || !navigator.share) return;
+      try {
+        await navigator.share({
+          files: [readyVideoFile],
+          title: "Quà Sinh Nhật"
+        });
+      } catch {
+        // User dismissed share sheet
+      }
+    });
+  }
+
+  const exporter =
+    typeof DirectVideoExporter !== "undefined"
+      ? new DirectVideoExporter({
+          sceneCanvas: canvas,
+          bouquetCanvas,
+          audio,
+          getState: () => ({
+            scene: universe.scene,
+            config,
+            wishPhotoSrc: wishPhotos[wishPhotoIdx],
+            cardText: cardMsgEl.textContent,
+            memories: {
+              photos: memories.photos,
+              angle: memories.angle + memories.targetAngleOffset
+            },
+            accent: getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#6de4ff"
+          })
+        })
+      : null;
+
+  if (btnCancelExport && exporter) {
+    btnCancelExport.addEventListener("click", () => {
+      exporter.cancel();
+      document.body.classList.remove("recording-clean");
+      if (exportProgressPill) exportProgressPill.classList.add("hidden");
+      stopAutoStory();
+      showToast("Đã hủy xuất video");
+    });
+  }
+
+  function showReadyVideo(result) {
+    if (readyVideoBlobUrl) {
+      URL.revokeObjectURL(readyVideoBlobUrl);
+      readyVideoBlobUrl = null;
+    }
+    readyVideoBlobUrl = URL.createObjectURL(result.blob);
+    readyVideoFile = new File([result.blob], result.fileName, { type: result.mimeType });
+    const sizeMb = (result.blob.size / (1024 * 1024)).toFixed(1);
+
+    if (videoReadyInfo) {
+      videoReadyInfo.textContent = `Đã hoàn tất video (${sizeMb} MB, định dạng ${result.fileName.endsWith(".mp4") ? "MP4" : "WebM"}) gồm đủ 5 phần, ảnh kỷ niệm & nhạc nền.`;
+    }
+    if (btnSaveReadyVideo) {
+      btnSaveReadyVideo.href = readyVideoBlobUrl;
+      btnSaveReadyVideo.download = result.fileName;
+    }
+    if (btnShareReadyVideo) {
+      const canShareFile =
+        typeof navigator.canShare === "function" && navigator.canShare({ files: [readyVideoFile] });
+      btnShareReadyVideo.classList.toggle("hidden", !canShareFile);
+    }
+    if (videoReadyModal) {
+      videoReadyModal.classList.remove("hidden");
+    }
+
+    // Also auto-trigger download on desktop & Android Chrome
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (!isIOS && btnSaveReadyVideo) {
+      btnSaveReadyVideo.click();
+    }
+  }
+
   if (btnExportVideo) {
     let activeRecorder = null;
     let exportStopTimer = null;
@@ -540,6 +640,46 @@ document.addEventListener("DOMContentLoaded", () => {
     btnExportVideo.addEventListener("click", async () => {
       if (activeRecorder && activeRecorder.state === "recording") {
         activeRecorder.stop();
+        return;
+      }
+
+      if (exporter && exporter.isRecording) {
+        return;
+      }
+
+      // Direct composite exporter works natively on iPhone, Android & PC over HTTP/HTTPS
+      if (exporter && DirectVideoExporter.isSupported() && location.protocol !== "file:") {
+        audio.ensureContext();
+        document.body.classList.add("recording-clean");
+        if (exportProgressPill) exportProgressPill.classList.remove("hidden");
+        if (exportProgressText) exportProgressText.textContent = "Đang xuất video... 0%";
+
+        audio.stop();
+        audio.start();
+        musicIcon.textContent = "🔊";
+        btnMusic.classList.add("active");
+        startAutoStory();
+
+        exporter.startExport({
+          durationMs: 33200,
+          onProgress: (pct) => {
+            if (exportProgressText) {
+              exportProgressText.textContent = `Đang xuất video... ${Math.round(pct * 100)}%`;
+            }
+          },
+          onComplete: (result) => {
+            document.body.classList.remove("recording-clean");
+            if (exportProgressPill) exportProgressPill.classList.add("hidden");
+            stopAutoStory();
+            showReadyVideo(result);
+          },
+          onError: () => {
+            document.body.classList.remove("recording-clean");
+            if (exportProgressPill) exportProgressPill.classList.add("hidden");
+            stopAutoStory();
+            openMobileExportModal();
+          }
+        });
         return;
       }
 

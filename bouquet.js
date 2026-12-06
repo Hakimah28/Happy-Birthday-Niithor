@@ -13,8 +13,8 @@ class RoseBouquet3D {
 
     try {
       this.gl =
-        canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false }) ||
-        canvas.getContext("experimental-webgl", { alpha: true, antialias: true });
+        canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: true }) ||
+        canvas.getContext("experimental-webgl", { alpha: true, antialias: true, preserveDrawingBuffer: true });
       if (this.gl) {
         this.initGL();
       }

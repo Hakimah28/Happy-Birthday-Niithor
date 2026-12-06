@@ -8,6 +8,9 @@ class BirthdayAudioEngine {
     this.ctx = null;
     this.masterGain = null;
     this.reverbBus = null;
+    this.streamDest = null;
+    this.videoSourceNode = null;
+    this.videoGainNode = null;
     this.isPlaying = false;
     this.videoLoopTimer = null;
 
@@ -99,6 +102,27 @@ class BirthdayAudioEngine {
         }
       }, idx * 75);
     });
+  }
+
+  getExportAudioStream() {
+    this.ensureContext();
+    if (!this.streamDest && typeof this.ctx.createMediaStreamDestination === "function") {
+      this.streamDest = this.ctx.createMediaStreamDestination();
+      this.masterGain.connect(this.streamDest);
+    }
+    if (!this.videoSourceNode && this.streamDest) {
+      try {
+        this.videoSourceNode = this.ctx.createMediaElementSource(this.videoAudio);
+        this.videoGainNode = this.ctx.createGain();
+        this.videoGainNode.gain.value = 1.0;
+        this.videoSourceNode.connect(this.videoGainNode);
+        this.videoGainNode.connect(this.ctx.destination);
+        this.videoGainNode.connect(this.streamDest);
+      } catch {
+        // Fallback silently if WebView restricts media element routing
+      }
+    }
+    return this.streamDest ? this.streamDest.stream : null;
   }
 
   getCurrentTrackLabel() {
