@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday &amp; Niithor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="bg-cosmos theme-cyan">
+  <!-- Blurred Code Editor Backdrop (recreates the TikTok video aesthetic) -->
+  <div id="code-backdrop" class="code-backdrop" aria-hidden="true">
+    <div class="code-editor-mock">
+      <pre id="code-lines-left"></pre>
+      <pre id="code-lines-right"></pre>
+    </div>
+    <div class="backdrop-vignette"></div>
+  </div>
+
+  <!-- Main 3D Particle Canvas -->
+  <canvas id="scene-canvas"></canvas>
+  <!-- 3D WebGL Rose Bouquet Canvas (Scene 4) -->
+  <canvas id="bouquet-canvas" class="bouquet-canvas hidden"></canvas>
+
+  <!-- Subtle Top Bar -->
+  <header class="top-bar">
+    <div class="brand-badge">
+      <span class="pulse-dot"></span>
+      <span id="scene-badge-text">Heart Vortex</span>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-auto-story" class="glass-btn icon-text-btn" title="Tự động chuyển cảnh sinh nhật">
+        <span class="btn-icon">▶</span>
+        <span class="btn-label">Auto Story</span>
+      </button>
+      <button id="btn-export-video" class="glass-btn icon-text-btn" title="Quay toàn bộ 5 phần & nhạc thành file video">
+        <span class="btn-icon">🎬</span>
+        <span class="btn-label">Xuất Video</span>
+      </button>
+      <button id="btn-music" class="glass-btn icon-btn" title="Bật / Tắt Nhạc Video Mới">
+        <span id="music-icon">🔇</span>
+      </button>
+      <button id="btn-customize" class="glass-btn icon-btn" title="Tùy chỉnh lời chúc & giao diện">
+        <span>⚙</span>
+      </button>
+      <button id="btn-hide-ui" class="glass-btn icon-btn" title="Ẩn / Hiện giao diện (Chế độ quay video)">
+        <span>👁</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Frameless Floating Birthday Wishes (Scene 3 - Kiểu 2: portrait + frameless text) -->
+  <section id="birthday-card" class="birthday-card hidden" aria-live="polite">
+    <div class="card-content">
+      <button type="button" id="wish-avatar-btn" class="wish-avatar-wrap" title="Bấm để đổi ảnh kỷ niệm">
+        <span class="wish-avatar-orbit" aria-hidden="true"></span>
+        <img id="wish-avatar-img" src="572354632_18114598603543568_1058780734672214687_n.jpg" alt="Ảnh sinh nhật" />
+      </button>
+      <div class="card-tag">✨ SPECIAL WISHES ✨</div>
+      <h1 class="card-title">Happy Birthday, <span id="card-name">Bạn</span>!</h1>
+      <p id="card-age-line" class="card-subtitle">Chúc mừng tuổi mới rực rỡ</p>
+      <div class="card-divider"></div>
+      <p id="card-message" class="card-message"></p>
+      <div class="card-footer-actions hidden">
+        <button id="btn-send-wish" class="primary-glow-btn">🎆 Bắn Pháo Hoa &amp; Thả Điều Ước</button>
+        <button id="btn-replay-cake" class="glass-btn">🎂 Thổi Nến Lại</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Floating Cosmic Photo Album (Scene 5: Kỷ Niệm) -->
+  <section id="memories-stage" class="memories-stage hidden" aria-label="Album Ảnh Kỷ Niệm 3D">
+    <div id="memories-ring" class="memories-ring"></div>
+    <p class="memories-hint">✨ Kéo ngang để xoay vòng ảnh 3D • Bấm vào ảnh để phóng to ✨</p>
+  </section>
+
+  <!-- Photo Lightbox Preview -->
+  <div id="photo-lightbox" class="photo-lightbox hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <div class="lightbox-panel">
+      <button id="btn-close-lightbox" class="lightbox-close" aria-label="Đóng ảnh">✕</button>
+      <button id="btn-prev-photo" class="lightbox-nav prev" aria-label="Ảnh trước">‹</button>
+      <img id="lightbox-img" src="" alt="Kỷ niệm sinh nhật" />
+      <button id="btn-next-photo" class="lightbox-nav next" aria-label="Ảnh tiếp theo">›</button>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Interactive Action Prompt (Context-aware per scene) -->
+  <div id="context-action-bar" class="context-action-bar">
+    <button id="btn-blow-candle" class="action-pill hidden">🌬️ Nhấn Để Thổi Nến</button>
+    <button id="btn-mic-blow" class="action-pill hidden">🎙️ Thổi Bằng Micro</button>
+    <button id="btn-fireworks" class="action-pill hidden">🎇 Pháo Hoa Sinh Nhật</button>
+    <button id="btn-bouquet-sparkle" class="action-pill hidden">🌹 Thả Cánh Hoa &amp; Pháo Hoa</button>
+    <button id="btn-add-photos" class="action-pill hidden">📷 Thêm Ảnh Từ Máy</button>
+    <button id="btn-memories-sparkle" class="action-pill hidden">🎇 Sao &amp; Pháo Hoa</button>
+    <input type="file" id="input-memory-files" accept="image/*" multiple class="hidden" />
+  </div>
+
+  <!-- Bottom Scene Navigation -->
+  <nav class="scene-dock" aria-label="Chọn cảnh">
+    <button class="dock-item active" data-scene="heart">
+      <span class="dock-num">01</span>
+      <span class="dock-text">Trái Tim</span>
+    </button>
+    <button class="dock-item" data-scene="cake">
+      <span class="dock-num">02</span>
+      <span class="dock-text">Sinh Nhật</span>
+    </button>
+    <button class="dock-item" data-scene="card">
+      <span class="dock-num">03</span>
+      <span class="dock-text">Lời Chúc</span>
+    </button>
+    <button class="dock-item" data-scene="bouquet">
+      <span class="dock-num">04</span>
+      <span class="dock-text">Bó Hoa Hồng</span>
+    </button>
+    <button class="dock-item" data-scene="memories">
+      <span class="dock-num">05</span>
+      <span class="dock-text">Kỷ Niệm</span>
+    </button>
+  </nav>
+
+  <!-- Hint Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Restore UI button when hidden -->
+  <button id="btn-show-ui" class="restore-ui-btn hidden" title="Hiện lại thanh điều khiển">👁 Hiện UI</button>
+
+  <!-- Customization Modal -->
+  <div id="customize-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-title">🎁 Tùy Chỉnh Sinh Nhật</h2>
+        <button id="btn-close-modal" class="close-x" aria-label="Đóng">✕</button>
+      </div>
+      <form id="customize-form" class="modal-body">
+        <label class="field">
+          <span>Tên người nhận</span>
+          <input type="text" id="input-name" maxlength="24" placeholder="VD: Minh Anh" />
+        </label>
+
+        <label class="field">
+          <span>Tuổi / Dòng phụ đề</span>
+          <input type="text" id="input-age" maxlength="40" placeholder="VD: Tuổi 22 rực rỡ • 06/12" />
+        </label>
+
+        <label class="field">
+          <span>Lời chúc sinh nhật</span>
+          <textarea id="input-message" rows="3" maxlength="260"
+            placeholder="Chúc bạn một tuổi mới thật nhiều sức khỏe, bình an và luôn tỏa sáng theo cách riêng của mình!"></textarea>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Nền hiển thị</span>
+            <select id="input-bg">
+              <option value="cosmos">Bầu trời sao (Mặc định)</option>
+              <option value="code">Code Editor mờ</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Tông màu hạt sáng</span>
+            <select id="input-theme">
+              <option value="cyan">Xanh Băng (Như Video)</option>
+              <option value="rose">Hồng Ngọc</option>
+              <option value="gold">Vàng Hoàng Kim</option>
+              <option value="violet">Tím Ngân Hà</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-copy-link" class="glass-btn">🔗 Copy Link Chia Sẻ</button>
+          <button type="submit" class="primary-glow-btn">Áp Dụng Ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="particles.js"></script>
+  <script src="bouquet.js"></script>
+  <script src="memories.js"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>
